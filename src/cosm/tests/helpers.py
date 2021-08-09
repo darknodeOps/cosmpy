@@ -19,21 +19,27 @@
 
 """Helpers methods and classes for testing."""
 
+from typing import Optional
 
-class MockQueryRestClient:
+from cosm.query.rest_client import QueryRestClient
+
+
+class MockQueryRestClient(QueryRestClient):
     """Mock QueryRestClient"""
 
-    def __init__(self, content: str):
+    def __init__(self, content: bytes):
         """Initialize."""
-        self.content = content
-        self.last_request = ""
+        super().__init__("")
 
-    def get(self, request: str) -> str:
+        self.content: bytes = content
+        self.last_request: Optional[str] = None
+
+    def get(self, request: str) -> bytes:
         """Handle GET request."""
         self.last_request = request
         return self.content
 
-    @staticmethod
-    def close():
-        """Mock close method."""
-        ...
+    def post(self, url_path, json_request: dict) -> bytes:
+        """Send a POST request"""
+        self.last_request = url_path
+        return self.content
